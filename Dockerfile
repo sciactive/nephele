@@ -32,6 +32,6 @@ EXPOSE 443
 CMD pm2-runtime start -i $WORKERS nephele-serve -- $SERVER_ROOT
 
 # Note to future Hunter: This is the command to build for both amd64 and arm64 and push to Docker Hub.
-#  VERSION=$(docker run --rm -i ghcr.io/jqlang/jq:latest < lerna.json -r '.version') docker buildx build --build-arg VERSION=$VERSION --platform linux/amd64,linux/arm64 -t sciactive/nephele:latest -t sciactive/nephele:$VERSION --push .
+#  VERSION=$(docker run --rm -i ghcr.io/jqlang/jq:latest < lerna.json -r '.version')-$(TZ=America/Los_Angeles date "+%Y%m%d-%H%M%S") docker buildx build --build-arg VERSION=$VERSION --platform linux/amd64,linux/arm64 -t sciactive/nephele:latest -t sciactive/nephele:$VERSION --push .
 # You need buildx and qemu: https://stackoverflow.com/a/76129784/664915
 #  sudo dnf install qemu-system-arm qemu-system-aarch64
