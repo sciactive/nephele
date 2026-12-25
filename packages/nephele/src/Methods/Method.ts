@@ -32,8 +32,6 @@ import { HTTPStatusMessages } from '../HTTPStatusMessages.js';
 
 // This regex matches a resource: </resource>
 const matchResource = /^<.+?>\s*/;
-// This regex matches a list of conditions: (<urn:uuid:some-uuid> ["etag"] ["etagwith(parens)"])
-const matchList = /^\([^\)]+?(?:"[^"]+"[^\)]*?)*\)\s*/;
 // This regex matches the Not keyword of a condition: Not "etag"
 const matchNot = /^Not\s*/;
 // This regex matches the no-lock condition: <DAV:no-lock>
@@ -52,6 +50,62 @@ type IfHeaderList = {
   notEtags: string[];
   notNolock: boolean;
 };
+
+/**
+ * This function matches a list of conditions:
+ *
+ * (<urn:uuid:some-uuid> ["etag"] ["etagwith(parens)"])
+ */
+function matchList(input: string): {
+  fullMatch: string;
+  inner: string;
+  trailingWhitespace: string;
+} | null {
+  if (!input.startsWith('(')) {
+    return null;
+  }
+
+  const length = input.length;
+  let i = 1;
+  let hasContentBeforeClose = false;
+
+  while (i < length) {
+    const char = input[i];
+
+    if (char === ')') {
+      if (!hasContentBeforeClose) {
+        return null;
+      }
+
+      let end = i + 1;
+      while (end < length && /\s/.test(input[end])) {
+        end++;
+      }
+
+      return {
+        fullMatch: input.slice(0, end),
+        inner: input.slice(1, i),
+        trailingWhitespace: input.slice(i + 1, end),
+      };
+    } else if (char === '"') {
+      const closeQuote = input.indexOf('"', i + 1);
+      const nextParenAfterQuote =
+        closeQuote !== -1 ? input.indexOf(')', closeQuote + 1) : -1;
+
+      if (closeQuote !== -1 && nextParenAfterQuote !== -1) {
+        // Consume `"..."`.
+        i = closeQuote + 1;
+        hasContentBeforeClose = true;
+        continue;
+      }
+    }
+
+    hasContentBeforeClose = true;
+    i++;
+  }
+
+  return null;
+}
 
 export class Method {
   opts: Options;
@@ -544,7 +598,7 @@ export class Method {
     const startedWithResource = ifHeader.startsWith('<');
     while (ifHeader.length) {
       const resourceMatch = ifHeader.match(matchResource);
-      const listMatch = ifHeader.match(matchList);
+      const listMatch = resourceMatch ? null : matchList(ifHeader);
 
       if (resourceMatch) {
         if (!startedWithResource) {
@@ -560,9 +614,9 @@ export class Method {
             'Resource URIs in the If header must not contain dot segments.',
           );
         }
-        ifHeader = ifHeader.replace(matchResource, '');
+        ifHeader = ifHeader.slice(resourceMatch[0].length);
       } else if (listMatch) {
-        let list = listMatch[0].trim().slice(1, -1).trim();
+        let list = listMatch.inner.trim();
         const listObj: IfHeaderList = {
           tokens: [],
           etags: [],
@@ -581,7 +635,7 @@ export class Method {
         while (list.length) {
           const notMatch = list.match(matchNot);
           if (notMatch) {
-            list = list.replace(matchNot, '');
+            list = list.slice(notMatch[0].length);
           }
 
           const nolockMatch = list.match(matchNolock);
@@ -594,7 +648,7 @@ export class Method {
             } else {
               listObj.nolock = true;
             }
-            list = list.replace(matchNolock, '');
+            list = list.slice(nolockMatch[0].length);
           } else if (tokenMatch) {
             let token = tokenMatch[0].trim().slice(1, -1);
             if (notMatch) {
@@ -602,7 +656,7 @@ export class Method {
             } else {
               listObj.tokens.push(token);
             }
-            list = list.replace(matchToken, '');
+            list = list.slice(tokenMatch[0].length);
           } else if (etagMatch) {
             let etag = etagMatch[0]
               .trim()
@@ -613,7 +667,7 @@ export class Method {
             } else {
               listObj.etags.push(etag);
             }
-            list = list.replace(matchEtag, '');
+            list = list.slice(etagMatch[0].length);
           } else {
             // Unparseable header.
             throw new BadRequestError(
@@ -628,7 +682,7 @@ export class Method {
 
         parsedHeader[currentResource].push(listObj);
 
-        ifHeader = ifHeader.replace(matchList, '');
+        ifHeader = ifHeader.slice(listMatch.fullMatch.length);
       } else {
         // Unparseable header.
         throw new BadRequestError(
