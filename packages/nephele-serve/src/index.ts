@@ -279,8 +279,8 @@ program
     'A random string to use as the JWT secret for the Nymph user setup app.',
   )
   .option(
-    '--nymph-rest-path <rest-path>',
-    'The path to use for the Nymph rest server used by the user setup app. (Defaults to "/!nymph".)',
+    '--nymph-rest-path <api-path>',
+    'The path to use for the Nymph API server used by the user setup app. (Defaults to "/!nymph".)',
   )
   .option(
     '--nymph-setup-path <setup-path>',
@@ -1061,7 +1061,7 @@ try {
     app.use(nymphRestPath ?? '/\\!nymph', nymphServer(nymphInstance));
     app.use(
       nymphSetupPath ?? '/\\!users',
-      nymphSetup({ restUrl: nymphRestPath ?? '/!nymph' }, nymphInstance, {
+      nymphSetup({ apiUrl: nymphRestPath ?? '/!nymph' }, nymphInstance, {
         allowRegistration: nymphRegistration,
       }),
     );

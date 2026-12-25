@@ -45,8 +45,8 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@nymphjs/nymph": "^1.0.0-beta.147",
-    "@nymphjs/tilmeld": "^1.0.0-beta.147",
+    "@nymphjs/nymph": "^1.0.0",
+    "@nymphjs/tilmeld": "^1.2.1",
     "basic-auth": "^3.1.0",
     "nephele": "^1.0.0-alpha.72"
   },

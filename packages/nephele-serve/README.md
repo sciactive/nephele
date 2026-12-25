@@ -192,7 +192,7 @@ Options:
   --s3-bucket <bucket-name>                  The S3 bucket.
   --nymph                                    Use Nymph adapter for a deduplicated file system. (Not compatible with home/user directories, .htpasswd auth, S3, or encryption.) (default: false)
   --nymph-jwt-secret <jwt-secret>            A random string to use as the JWT secret for the Nymph user setup app.
-  --nymph-rest-path <rest-path>              The path to use for the Nymph rest server used by the user setup app. (Defaults to "/!nymph".)
+  --nymph-rest-path <api-path>               The path to use for the Nymph API server used by the user setup app. (Defaults to "/!nymph".)
   --nymph-setup-path <setup-path>            The path to use for the Nymph user setup app. (Defaults to "/!users".)
   --no-nymph-registration                    Don't allow new user registration through the Nymph user setup app.
   --nymph-export <filename>                  Export the Nymph database to a NEX file.
