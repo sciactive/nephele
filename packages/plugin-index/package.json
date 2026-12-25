@@ -1,6 +1,6 @@
 {
   "name": "@nephele/plugin-index",
-  "version": "1.0.0-alpha.72",
+  "version": "1.0.0-alpha.73",
   "description": "Index file and directory contents listing plugin (browser support) for the Nephele WebDAV server.",
   "type": "module",
   "main": "dist/index.js",
@@ -47,7 +47,7 @@
     "typescript": "^7.1.2"
   },
   "dependencies": {
-    "nephele": "^1.0.0-alpha.72",
+    "nephele": "^1.0.0-alpha.73",
     "svelte": "^5.63.0"
   },
   "engines": {

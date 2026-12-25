@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.73](https://github.com/sciactive/nephele/compare/v1.0.0-alpha.72...v1.0.0-alpha.73) (2026-12-25)
+
+### Bug Fixes
+
+* update packages and fix resulting issues ([b36752e](https://github.com/sciactive/nephele/commit/b36752e2c0d8c382f6495a9d4c4967aa0f8b21ef))
+
+
 # [1.0.0-alpha.72](https://github.com/sciactive/nephele/compare/v1.0.0-alpha.71...v1.0.0-alpha.72) (2026-12-25)
 
 **Note:** Version bump only for package @nephele/adapter-virtual

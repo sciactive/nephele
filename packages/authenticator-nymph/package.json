@@ -1,6 +1,6 @@
 {
   "name": "@nephele/authenticator-nymph",
-  "version": "1.0.0-alpha.72",
+  "version": "1.0.0-alpha.73",
   "description": "Nymph.js authenticator for the Nephele WebDAV server.",
   "type": "module",
   "main": "dist/index.js",
@@ -48,7 +48,7 @@
     "@nymphjs/nymph": "^1.0.0",
     "@nymphjs/tilmeld": "^1.2.1",
     "basic-auth": "^3.1.0",
-    "nephele": "^1.0.0-alpha.72"
+    "nephele": "^1.0.0-alpha.73"
   },
   "engines": {
     "node": ">=18"
