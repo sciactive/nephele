@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.72](https://github.com/sciactive/nephele/compare/v1.0.0-alpha.71...v1.0.0-alpha.72) (2026-12-25)
+
+### Bug Fixes
+
+* time complexity in if header list matching ([564ae9d](https://github.com/sciactive/nephele/commit/564ae9d614a9575c3c68fd96359eca15084b93ca))
+
+
 # [1.0.0-alpha.71](https://github.com/sciactive/nephele/compare/v1.0.0-alpha.70...v1.0.0-alpha.71) (2026-11-16)
 
 ### Bug Fixes
