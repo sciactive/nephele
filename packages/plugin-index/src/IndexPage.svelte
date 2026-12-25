@@ -785,8 +785,9 @@
         <th
           class="action"
           style="text-align: left; border-bottom: 1px solid #ddd; display: none;"
-          >Actions</th
         >
+          Actions
+        </th>
       {/if}
     </tr>
   </thead>
@@ -809,15 +810,15 @@
           : ''}
       >
         <td>
-          <a class="filename" href={entry.url}
-            >{entry.name}{entry.directory ? '/' : ''}</a
-          >
+          <a class="filename" href={entry.url}>
+            {entry.name}{entry.directory ? '/' : ''}
+          </a>
         </td>
         <td>{entry.directory ? 'Directory' : entry.type}</td>
         <td>{new Date(entry.lastModified).toLocaleString()}</td>
-        <td title={entry.directory ? '' : `${entry.size} bytes`}
-          >{entry.directory ? '' : prettySize(entry.size)}</td
-        >
+        <td title={entry.directory ? '' : `${entry.size} bytes`}>
+          {entry.directory ? '' : prettySize(entry.size)}
+        </td>
         {#if showForms}
           <td
             class="action"

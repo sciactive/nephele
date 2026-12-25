@@ -2,8 +2,8 @@ import zlib from 'node:zlib';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { Request } from 'express';
-import vary from 'vary';
-import parseRange from 'range-parser';
+import { vary } from 'vary';
+import { parse as parseRange } from 'range-parser';
 import { v4 as uuid } from 'uuid';
 
 import type { AuthResponse } from '../Interfaces/index.js';
@@ -128,25 +128,26 @@ export class GET_HEAD extends Method {
 
       if (sendPartialContent) {
         // Parse Range header.
-        const requestedRanges = parseRange(contentLength, rangeHeader, {
-          combine: true,
-        });
+        const rangeResult = parseRange(contentLength, rangeHeader);
 
-        if (requestedRanges === -1) {
+        if (rangeResult.code === 2) {
           throw new RangeNotSatisfiableError(
             'The specified Range header is not satisfiable.',
           );
         }
 
-        if (requestedRanges === -2) {
+        if (rangeResult.code !== 0) {
           throw new BadRequestError('The given Range header is not valid.');
         }
 
-        if (requestedRanges.length === 0) {
+        if (rangeResult.ranges.length === 0) {
           sendPartialContent = false;
+        } else {
+          ranges = rangeResult.ranges.map((value) => ({
+            start: value.start,
+            end: value.end,
+          }));
         }
-
-        ranges = requestedRanges;
       }
     }
 

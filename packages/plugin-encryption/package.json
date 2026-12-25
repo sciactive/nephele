@@ -36,7 +36,7 @@
   },
   "homepage": "https://github.com/sciactive/nephele#readme",
   "devDependencies": {
-    "@swc/core": "^1.16.22",
+    "@swc/core": "^1.16.32",
     "@swc/jest": "^0.2.39",
     "@tsconfig/recommended": "^1.0.14",
     "@types/basic-auth": "^1.1.8",
@@ -45,14 +45,14 @@
     "@types/mime": "^4.0.0",
     "express": "^5.3.0",
     "jest": "^30.5.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "@sciactive/back-pressure-transform": "^0.0.2",
-    "base85": "^3.2.0",
+    "base85": "^3.3.1",
     "basic-auth": "^3.1.0",
     "mime": "^4.1.2",
-    "minimatch": "^11.0.8",
+    "minimatch": "^11.0.24",
     "nephele": "^1.0.0-alpha.72"
   },
   "engines": {

@@ -36,7 +36,7 @@
   },
   "homepage": "https://github.com/sciactive/nephele#readme",
   "devDependencies": {
-    "@swc/core": "^1.16.22",
+    "@swc/core": "^1.16.32",
     "@swc/jest": "^0.2.39",
     "@tsconfig/recommended": "^1.0.14",
     "@types/basic-auth": "^1.1.8",
@@ -45,7 +45,7 @@
     "@types/jest": "^30.0.0",
     "express": "^5.3.0",
     "jest": "^30.5.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "apache-crypt": "^1.2.6",

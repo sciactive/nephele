@@ -5,7 +5,7 @@ import type { Request } from 'express';
 import * as xml2js from 'xml2js';
 import * as contentType from 'content-type';
 import { splitn } from '@sciactive/splitn';
-import vary from 'vary';
+import { vary } from 'vary';
 
 import type {
   AuthResponse,
