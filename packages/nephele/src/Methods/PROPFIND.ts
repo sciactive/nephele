@@ -4,6 +4,7 @@ import type { AuthResponse, Resource } from '../Interfaces/index.js';
 import {
   BadRequestError,
   ForbiddenError,
+  MediaTypeNotSupportedError,
   NotAcceptableError,
   PropertyNotFoundError,
   UnauthorizedError,
@@ -60,10 +61,22 @@ export class PROPFIND extends Method {
       );
     }
 
-    const xmlBody = await this.getBodyXML(request, response);
-    const { output: xml, prefixes } = xmlBody
-      ? await this.parseXml(xmlBody)
-      : { output: null, prefixes: {} };
+    let xmlBody: string | null;
+    let xml: any;
+    let prefixes: {
+      [k: string]: string;
+    };
+    try {
+      xmlBody = await this.getBodyXML(request, response);
+      ({ output: xml, prefixes } = xmlBody
+        ? await this.parseXml(xmlBody)
+        : { output: null, prefixes: {} });
+    } catch (e: any) {
+      if (e instanceof MediaTypeNotSupportedError) {
+        throw e;
+      }
+      throw new BadRequestError('Malformed XML body.');
+    }
 
     let requestedProps: string[] = [];
     let allprop = true;
