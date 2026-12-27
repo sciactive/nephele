@@ -149,6 +149,13 @@ export class COPY extends Method {
       }
     }
 
+    // Check overwrite header.
+    if (overwrite === 'F' && destExists) {
+      throw new PreconditionFailedError(
+        'A resource exists at the destination.',
+      );
+    }
+
     if (
       await this.runPlugins(request, response, 'beforeCopy', {
         method: this,

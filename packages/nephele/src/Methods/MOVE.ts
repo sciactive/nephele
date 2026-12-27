@@ -141,6 +141,13 @@ export class MOVE extends Method {
       }
     }
 
+    // Check overwrite header.
+    if (overwrite === 'F' && destExists) {
+      throw new PreconditionFailedError(
+        'A resource exists at the destination.',
+      );
+    }
+
     if (
       await this.runPlugins(request, response, 'beforeMove', {
         method: this,
@@ -153,12 +160,12 @@ export class MOVE extends Method {
       return;
     }
 
-    const multiStatus = new MultiStatus();
-
     response.set({
       'Cache-Control': 'private, no-cache',
       Date: new Date().toUTCString(),
     });
+
+    const multiStatus = new MultiStatus();
 
     const recursivelyMove = async (
       resource: Resource,
