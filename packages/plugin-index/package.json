@@ -20,7 +20,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sciactive/nephele.git"
+    "url": "https://forge.sciactive.com/sciactive/nephele.git"
   },
   "keywords": [
     "webdav",
@@ -30,12 +30,12 @@
     "directory listing",
     "directory index"
   ],
-  "author": "Hunter Perrin <hperrin@gmail.com>",
+  "author": "Hunter Perrin <hperrin@port87.com>",
   "license": "Apache-2.0",
   "bugs": {
-    "url": "https://github.com/sciactive/nephele/issues"
+    "url": "https://forge.sciactive.com/sciactive/nephele/issues"
   },
-  "homepage": "https://github.com/sciactive/nephele#readme",
+  "homepage": "https://forge.sciactive.com/sciactive/nephele#readme",
   "devDependencies": {
     "@swc/core": "^1.16.32",
     "@swc/jest": "^0.2.39",

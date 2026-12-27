@@ -2,7 +2,7 @@
 
 # Nephele for Docker
 
-Run [Nephele WebDAV server](https://github.com/sciactive/nephele).
+Run [Nephele WebDAV server](https://forge.sciactive.com/sciactive/nephele).
 
 Nephele supports:
 
@@ -42,7 +42,7 @@ If you are using an S3 object store, upload this file to the root of your bucket
 
 ## Options
 
-Nephele Serve has a number of options available as environment variables. Some options available to [the underlying app](https://github.com/sciactive/nephele/tree/master/packages/nephele-serve#readme) have been left out, because they don't make sense to configure in a Docker container.
+Nephele Serve has a number of options available as environment variables. Some options available to [the underlying app](https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/nephele-serve#readme) have been left out, because they don't make sense to configure in a Docker container.
 
 ### General and Network
 
@@ -393,7 +393,7 @@ You also have a choice of filename encodings. You can set this to 'ascii85' if y
 You can also exclude files from encryption by providing a comma separated list of glob patterns.
 
 You can find more information about Nephele's file encryption here:
-https://github.com/sciactive/nephele/blob/master/packages/plugin-encryption/README.md
+https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/plugin-encryption#readme
 
 # S3 Object Store
 
@@ -415,7 +415,7 @@ WebDAV properties and locks are stored in the metadata of objects. There is no s
 S3 does not have the concept of an empty directory, since "directories" are just common prefixes among keys. As such, Nephele represents an empty directory in S3 by creating an empty object under the directory with the name ".nepheleempty". It is safe to delete these objects. It is the same as deleting the empty directory.
 
 You can find more information about Nephele's S3 adapter here:
-https://github.com/sciactive/nephele/blob/master/packages/adapter-s3/README.md
+https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/adapter-s3#readme
 
 # Deduplication with Nymph
 
@@ -432,10 +432,10 @@ The MySQL and PostgreSQL drivers are much faster. If you start with a SQLite DB 
 Because the files are deduplicated, this can be a great option if you store something like regular backups, where many files have the same contents.
 
 You can find more information about Nephele's Nymph.js adapter here:
-https://github.com/sciactive/nephele/blob/master/packages/adapter-nymph/README.md
+https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/adapter-nymph#readme
 
 You can find more information about Nephele's Nymph.js authenticator here:
-https://github.com/sciactive/nephele/blob/master/packages/authenticator-nymph/README.md
+https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/authenticator-nymph#readme
 
 You can find more information about Nymph.js here:
 https://nymph.io

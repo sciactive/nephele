@@ -8,8 +8,8 @@ LABEL org.opencontainers.image.authors="https://sciactive.com"
 LABEL org.opencontainers.image.title="Nephele Serve"
 LABEL org.opencontainers.image.description="A WebDAV server."
 LABEL org.opencontainers.image.version=${VERSION}
-LABEL org.opencontainers.image.url="https://github.com/sciactive/nephele"
-LABEL org.opencontainers.image.source="https://github.com/sciactive/nephele"
+LABEL org.opencontainers.image.url="https://forge.sciactive.com/sciactive/nephele"
+LABEL org.opencontainers.image.source="https://forge.sciactive.com/sciactive/nephele"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 
 # Node and PM2 environment variables.

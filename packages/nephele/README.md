@@ -18,7 +18,7 @@ If you're looking for an easy to use desktop app for local file transfers, check
 
 # Work in Progress
 
-Nephele is currently a work in progress. It fully implements the WebDAV spec (RFC4918), but there are [still more RFCs planned](https://github.com/sciactive/nephele/blob/master/README.md#planned-rfcs) for version 1.0.
+Nephele is currently a work in progress. It fully implements the WebDAV spec (RFC4918), but there are [still more RFCs planned](https://forge.sciactive.com/sciactive/nephele/src/branch/master/README.md#planned-rfcs) for version 1.0.
 
 It is being actively developed by [SciActive Inc](https://sciactive.com/) for use in [Port87](https://port87.com/).
 
@@ -263,7 +263,7 @@ Users are extremely flexible in Nephele. Basically Nephele hands your authentica
 
 ## Plugins
 
-Nephele offers additional features using [plugins](https://www.npmjs.com/search?q=keywords%3A%22nephele%20plugin%22). A plugin is given the chance to alter the behavior and response throughout [the lifecycle of a Nephele request](https://github.com/sciactive/nephele/blob/master/packages/nephele/src/Interfaces/Plugin.ts).
+Nephele offers additional features using [plugins](https://www.npmjs.com/search?q=keywords%3A%22nephele%20plugin%22). A plugin is given the chance to alter the behavior and response throughout [the lifecycle of a Nephele request](https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/nephele/src/Interfaces/Plugin.ts).
 
 # Human Authorship
 

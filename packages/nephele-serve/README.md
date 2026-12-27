@@ -342,7 +342,7 @@ Encryption:
   of glob patterns.
 
   You can find more information about Nephele's file encryption here:
-  https://github.com/sciactive/nephele/blob/master/packages/plugin-encryption/README.md
+  https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/plugin-encryption#readme
 
 S3 Object Store:
   Nephele supports using an S3 object store as its storage backend.
@@ -374,7 +374,7 @@ S3 Object Store:
   deleting the empty directory.
 
   You can find more information about Nephele's S3 adapter here:
-  https://github.com/sciactive/nephele/blob/master/packages/adapter-s3/README.md
+  https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/adapter-s3#readme
 
 Nymph and File Deduplication:
   When Nephele is loaded with the Nymph adapter, it will use a deduplicating
@@ -402,15 +402,15 @@ Nymph and File Deduplication:
   something like regular backups, where many files have the same contents.
 
   You can find more information about Nephele's Nymph.js adapter here:
-  https://github.com/sciactive/nephele/blob/master/packages/adapter-nymph/README.md
+  https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/adapter-nymph#readme
 
   You can find more information about Nephele's Nymph.js authenticator here:
-  https://github.com/sciactive/nephele/blob/master/packages/authenticator-nymph/README.md
+  https://forge.sciactive.com/sciactive/nephele/src/branch/master/packages/authenticator-nymph#readme
 
   You can find more information about Nymph.js:
   https://nymph.io
 
-Nephele repo: https://github.com/sciactive/nephele
+Nephele repo: https://forge.sciactive.com/sciactive/nephele
 Copyright (C) 2022-2026 SciActive, Inc
 https://sciactive.com/
 ```
