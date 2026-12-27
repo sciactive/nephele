@@ -46,10 +46,12 @@
     "typescript": "^7.1.2"
   },
   "dependencies": {
-    "authenticate-pam": "^1.0.5",
     "basic-auth": "^3.1.0",
     "nephele": "^1.0.0-alpha.74",
     "userid": "^2.1.0"
+  },
+  "optionalDependencies": {
+    "authenticate-pam": "^1.0.5"
   },
   "engines": {
     "node": ">=18"

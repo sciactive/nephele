@@ -173,7 +173,7 @@ Options:
   --file-properties <setting>                How to deal with properties on a real file system. ('meta-files', 'disallow', or 'emulate') (Defaults to 'meta-files'.) (choices: "meta-files", "disallow", "emulate", default: "meta-files")
   --file-locks <setting>                     How to deal with locks on a real file system. ('meta-files', 'disallow', or 'emulate') (Defaults to 'meta-files'.) (choices: "meta-files", "disallow", "emulate", default: "meta-files")
   --no-auth                                  Don't require authentication. (Not compatible with --home-directories or --user-directories.)
-  --pam-auth                                 Use PAM authentication. (Requires PAM libraries.) (default: false)
+  --pam-auth                                 Use PAM authentication. (Requires PAM libraries or pamtester.) (default: false)
   --auth-user-filename <filename>            htpasswd filename. (Defaults to '.htpasswd'.)
   --auth-user-file <path>                    A specific htpasswd file to use for every request.
   --auth-username <username>                 Authenticate with a given username instead.

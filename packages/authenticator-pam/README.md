@@ -4,6 +4,8 @@ A Nephele authenticator that uses PAM (system users) as its authentication backe
 
 # Installation
 
+## Using PAM Node.js Module
+
 Follow these steps to install PAM development libraries for your OS:
 
 ```sh
@@ -13,15 +15,48 @@ sudo yum install pam-devel
 # Debian/Ubuntu:
 sudo apt install libpam0g-dev
 
-# Fedora
+# Fedora:
 sudo dnf install pam-devel
 
 # Arch and macOS: already installed
 ```
 
+Then install authenticate-pam and this module.
+
+```sh
+npm i -s authenticate-pam @nephele/authenticator-pam
+```
+
 (Source: https://www.npmjs.com/package/authenticate-pam#Install)
 
-Then,
+## Using pamtester
+
+If you cannot install or build the Node.js PAM module, you can use the pamtester utility instead.
+
+```sh
+# Centos and RHEL:
+sudo yum install pamtester
+
+# Debian/Ubuntu:
+sudo apt install pamtester
+
+# Fedora:
+sudo dnf install pamtester
+
+# Arch:
+# install pamtester from the AUR
+```
+
+Create a PAM service for Nephele:
+
+```sh
+sh -c 'cat <<EOF | sudo tee /etc/pam.d/nephele >/dev/null
+auth    required    pam_unix.so
+account required    pam_unix.so
+EOF'
+```
+
+Then install this module.
 
 ```sh
 npm i -s @nephele/authenticator-pam

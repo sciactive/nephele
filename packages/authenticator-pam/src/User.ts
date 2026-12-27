@@ -1,10 +1,12 @@
-import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
 import { ids, groupname, gids } from 'userid';
 import type { User as UserInterface } from 'nephele';
-import { ForbiddenError, UnauthorizedError } from 'nephele';
-
-const require = createRequire(import.meta.url);
-const pam = require('authenticate-pam');
+import {
+  BadRequestError,
+  ForbiddenError,
+  InternalServerError,
+  UnauthorizedError,
+} from 'nephele';
 
 export default class User implements UserInterface {
   username: string;
@@ -38,20 +40,125 @@ export default class User implements UserInterface {
       return;
     }
 
-    return await new Promise<void>((resolve, reject) => {
-      pam.authenticate(
-        this.username,
-        password,
-        (err?: string) => {
-          if (err) {
-            reject(new UnauthorizedError(err));
-          } else {
-            this.authenticated = true;
+    return await new Promise<void>(async (resolve, reject) => {
+      try {
+        // Try with the authenticate-pam module first.
+        const pam = await import('authenticate-pam');
+
+        pam.authenticate(
+          this.username,
+          password,
+          (err?: string) => {
+            if (err) {
+              reject(new UnauthorizedError(err));
+            } else {
+              this.authenticated = true;
+              resolve();
+            }
+          },
+          { serviceName: 'login', remoteHost },
+        );
+      } catch (e: any) {
+        if (e.code === 'ERR_MODULE_NOT_FOUND') {
+          // Not installed. Try with pamtester instead.
+          try {
+            await this.authenticateWithPamtester(password);
             resolve();
+          } catch (e: any) {
+            reject(e);
           }
-        },
-        { serviceName: 'login', remoteHost },
-      );
+        }
+        reject(e);
+      }
+    });
+  }
+
+  private async authenticateWithPamtester(password: string) {
+    if (typeof this.username !== 'string' || typeof password !== 'string') {
+      throw new BadRequestError('Username and password must be strings.');
+    }
+
+    const username = this.username.trim();
+    // Btw, disallowing "-" as a leading character is important. It prevents
+    // the username from being interpreted as an option. Don't remove that
+    // check. If it breaks with your usernames, then Nephele with pamtester
+    // can't work safely on your setup.
+    if (!username.match(/^[A-Za-z0-9._@][A-Za-z0-9._@\\-]{0,255}$/)) {
+      throw new BadRequestError('Invalid username format.');
+    }
+
+    if (
+      password.includes('\0') ||
+      password.includes('\n') ||
+      password.includes('\r')
+    ) {
+      throw new BadRequestError('Invalid password.');
+    }
+
+    return new Promise<void>((resolve, reject) => {
+      const child = spawn('pamtester', ['nephele', username, 'authenticate'], {
+        shell: false,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+
+      let stderr = '';
+      let passwordSent = false;
+      let done = false;
+
+      const timer = setTimeout(() => {
+        if (done) {
+          return;
+        }
+        done = true;
+        // Pretend to be the IDF.
+        child.kill('SIGKILL');
+        reject(new InternalServerError('pamtester timed out.'));
+      }, 10000);
+
+      const sendPasswordToPrompt = (chunk: any) => {
+        if (passwordSent) {
+          return;
+        }
+        const text = chunk.toString('utf8');
+        if (`${text}`.match(/password/i)) {
+          passwordSent = true;
+          child.stdin.write(`${password}\n`);
+          child.stdin.end();
+        }
+      };
+
+      child.stdout.on('data', sendPasswordToPrompt);
+      child.stderr.on('data', (chunk) => {
+        stderr += chunk.toString('utf8');
+        sendPasswordToPrompt(chunk);
+      });
+
+      child.on('error', (err) => {
+        if (done) {
+          return;
+        }
+        done = true;
+        clearTimeout(timer);
+        reject(new InternalServerError(`pamtester failed.`));
+      });
+
+      child.on('close', (code) => {
+        if (done) {
+          return;
+        }
+        done = true;
+        clearTimeout(timer);
+
+        if (code === 1 || stderr.match(/authentication fail/i)) {
+          reject(new UnauthorizedError(`Authentication failure.`));
+        } else if (code === 0) {
+          resolve();
+        } else {
+          reject(
+            new InternalServerError(`pamtester exited with code ${code}.`),
+          );
+        }
+      });
     });
   }
 

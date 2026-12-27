@@ -216,7 +216,7 @@ program
   )
   .option(
     '--pam-auth',
-    'Use PAM authentication. (Requires PAM libraries.)',
+    'Use PAM authentication. (Requires PAM libraries or pamtester.)',
     ['true', 'on', '1'].includes((process.env.PAM_AUTH || '').toLowerCase()),
   )
   .option(
