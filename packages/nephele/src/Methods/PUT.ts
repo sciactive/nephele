@@ -76,6 +76,8 @@ export class PUT extends Method {
       }
     }
 
+    await this.checkConditionalHeaders(request, response);
+
     const lockPermission = await this.getLockPermission(
       request,
       response,
@@ -97,8 +99,6 @@ export class PUT extends Method {
         } the locked resource.`,
       );
     }
-
-    await this.checkConditionalHeaders(request, response);
 
     if (
       await this.runPlugins(request, response, 'beforePut', {

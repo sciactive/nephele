@@ -91,6 +91,8 @@ export class PROPPATCH extends Method {
       );
     }
 
+    await this.checkConditionalHeaders(request, response);
+
     const lockPermission = await this.getLockPermission(
       request,
       response,
@@ -164,8 +166,6 @@ export class PROPPATCH extends Method {
         }
       }
     }
-
-    await this.checkConditionalHeaders(request, response);
 
     if (
       await this.runPlugins(request, response, 'beforeProppatch', {

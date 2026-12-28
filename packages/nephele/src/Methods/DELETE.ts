@@ -71,6 +71,8 @@ export class DELETE extends Method {
       );
     }
 
+    await this.checkConditionalHeaders(request, response);
+
     const lockPermission = await this.getLockPermission(
       request,
       response,
@@ -90,8 +92,6 @@ export class DELETE extends Method {
         'The user does not have permission to delete the locked resource.',
       );
     }
-
-    await this.checkConditionalHeaders(request, response);
 
     if (
       await this.runPlugins(request, response, 'beforeDelete', {
