@@ -6,7 +6,6 @@ import {
   ForbiddenError,
   NotAcceptableError,
 } from '../Errors/index.js';
-import { MultiStatus, Status } from '../MultiStatus.js';
 
 import { Method } from './Method.js';
 
@@ -58,6 +57,12 @@ export class UNLOCK extends Method {
       );
     }
 
+    if (!lockTokenHeader.startsWith('<') || !lockTokenHeader.endsWith('>')) {
+      throw new BadRequestError(
+        'Lock-Token header must be enclosed in angle brackets.',
+      );
+    }
+
     const token = lockTokenHeader.trim().slice(1, -1);
     const locks = await this.getLocksByUser(
       request,
@@ -97,15 +102,10 @@ export class UNLOCK extends Method {
         return;
       }
 
-      const multiStatus = new MultiStatus();
-
-      let status = new Status(url, 412); // Precondition Failed
-      status.setBody({ error: [{ 'lock-token-matches-request-uri': {} }] });
-      response.locals.errors.push(status);
-      multiStatus.addStatus(status);
-
-      const responseXml = await this.renderXml(multiStatus.render());
-      this.setAndLogStatus(response, 207); // Multi-Status
+      const responseXml = await this.renderXml({
+        error: [{ 'lock-token-matches-request-uri': {} }],
+      });
+      this.setAndLogStatus(response, 412); // Precondition Failed
       response.set({
         'Content-Type': `${contentType}; charset=utf-8`,
       });
