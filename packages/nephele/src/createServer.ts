@@ -352,6 +352,26 @@ export default function createServer(
   // Add the server header to the response.
   app.use(addServerHeader);
 
+  async function checkURI(
+    request: Request,
+    response: AuthResponse,
+    next: NextFunction,
+  ) {
+    if (request.originalUrl.includes('#')) {
+      response.status(400);
+      response.statusMessage = HTTPStatusMessages[400];
+      response.locals.debug(
+        `Response: ${response.statusCode} ${response.statusMessage || ''}`,
+      );
+      opts.errorHandler(400, 'Bad request.', request, response);
+      return;
+    }
+    next();
+  }
+
+  // Prevent dangerous requests from clients.
+  app.use(checkURI);
+
   async function checkRequestPath(
     request: Request,
     response: AuthResponse,

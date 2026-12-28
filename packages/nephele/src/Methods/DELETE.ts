@@ -1,4 +1,3 @@
-import path from 'node:path';
 import type { Request } from 'express';
 
 import type { AuthResponse, Resource } from '../Interfaces/index.js';
