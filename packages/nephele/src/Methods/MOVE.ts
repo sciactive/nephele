@@ -9,6 +9,7 @@ import {
   NotAcceptableError,
   PreconditionFailedError,
   ResourceNotFoundError,
+  ResourceTreeNotCompleteError,
   UnauthorizedError,
 } from '../Errors/index.js';
 import { catchErrors } from '../catchErrors.js';
@@ -146,6 +147,29 @@ export class MOVE extends Method {
       throw new PreconditionFailedError(
         'A resource exists at the destination.',
       );
+    }
+
+    // Check that the parent resource exists.
+    try {
+      const parent = await this.getParentResource(
+        request,
+        response,
+        destResource,
+      );
+
+      if (parent !== undefined && !(await parent.isCollection())) {
+        throw new ResourceTreeNotCompleteError(
+          'This resource cannot be copied to the destination.',
+        );
+      }
+    } catch (e: any) {
+      if (e instanceof ResourceNotFoundError) {
+        throw new ResourceTreeNotCompleteError(
+          'One or more intermediate collections must be created before this resource.',
+        );
+      } else {
+        throw e;
+      }
     }
 
     if (

@@ -10,7 +10,6 @@ import {
   PropStatStatus,
   Status,
   defaults,
-  Adapter,
 } from './packages/nephele/dist/index.js';
 
 const builder = new xml2js.Builder({
@@ -19,6 +18,112 @@ const builder = new xml2js.Builder({
 const parser = new xml2js.Parser({
   xmlns: true,
 });
+
+console.log(
+  inspect(
+    await parser.parseStringPromise(`<?xml version="1.0" encoding="utf-8"?>
+<propfind xmlns="DAV:"><prop>
+<somename xmlns="http://example.com/alpha"/>
+<somename xmlns="http://example.com/beta"/>
+<somename xmlns="http://example.com/gamma"/>
+<somename xmlns="http://example.com/delta"/>
+<somename xmlns="http://example.com/epsilon"/>
+<somename xmlns="http://example.com/zeta"/>
+<somename xmlns="http://example.com/eta"/>
+<somename xmlns="http://example.com/theta"/>
+<somename xmlns="http://example.com/iota"/>
+<somename xmlns="http://example.com/kappa"/>
+</prop></propfind> `),
+    false,
+    null,
+  ),
+);
+
+console.log(
+  builder.buildObject({
+    multistatus: {
+      $: {
+        xmlns: 'DAV:',
+      },
+      response: [
+        {
+          href: {
+            _: 'http://localhost:8080/litmus/prop',
+          },
+          propstat: [
+            {
+              status: ['HTTP/1.1 200 OK'],
+              prop: {
+                somename: [
+                  {
+                    $: {
+                      xmlns: 'http://example.com/alpha',
+                    },
+                    _: 'manynsvalue',
+                  },
+                  {
+                    $: {
+                      xmlns: 'http://example.com/beta',
+                    },
+                    _: 'manynsvalue',
+                  },
+                  {
+                    $: {
+                      xmlns: 'http://example.com/gamma',
+                    },
+                    _: 'manynsvalue',
+                  },
+                  {
+                    $: {
+                      xmlns: 'http://example.com/delta',
+                    },
+                    _: 'manynsvalue',
+                  },
+                  {
+                    $: {
+                      xmlns: 'http://example.com/epsilon',
+                    },
+                    _: 'manynsvalue',
+                  },
+                  {
+                    $: {
+                      xmlns: 'http://example.com/zeta',
+                    },
+                    _: 'manynsvalue',
+                  },
+                  {
+                    $: {
+                      xmlns: 'http://example.com/eta',
+                    },
+                    _: 'manynsvalue',
+                  },
+                  {
+                    $: {
+                      xmlns: 'http://example.com/theta',
+                    },
+                    _: 'manynsvalue',
+                  },
+                  {
+                    $: {
+                      xmlns: 'http://example.com/iota',
+                    },
+                    _: 'manynsvalue',
+                  },
+                  {
+                    $: {
+                      xmlns: 'http://example.com/kappa',
+                    },
+                    _: 'manynsvalue',
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    },
+  }),
+);
 
 const parseIfHeader = async () => {
   // This regex matches a resource: </resource>

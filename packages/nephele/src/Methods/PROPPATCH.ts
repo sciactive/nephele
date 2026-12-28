@@ -6,6 +6,7 @@ import {
   BadRequestError,
   FailedDependencyError,
   LockedError,
+  MediaTypeNotSupportedError,
   NotAcceptableError,
   PropertyIsProtectedError,
 } from '../Errors/index.js';
@@ -62,13 +63,23 @@ export class PROPPATCH extends Method {
 
     const props = await resource.getProperties();
 
-    const xmlBody = await this.getBodyXML(request, response);
-
-    if (xmlBody == null) {
-      throw new BadRequestError('PROPPATCH method requires a body.');
+    let xmlBody: string | null;
+    let xml: any;
+    let prefixes: {
+      [k: string]: string;
+    };
+    try {
+      xmlBody = await this.getBodyXML(request, response);
+      if (xmlBody == null) {
+        throw new BadRequestError('PROPPATCH method requires a body.');
+      }
+      ({ output: xml, prefixes } = await this.parseXml(xmlBody));
+    } catch (e: any) {
+      if (e instanceof MediaTypeNotSupportedError) {
+        throw e;
+      }
+      throw new BadRequestError('Malformed XML body.');
     }
-
-    const { output: xml, prefixes } = await this.parseXml(xmlBody);
 
     if (xml == null) {
       throw new BadRequestError('PROPPATCH method requires a body.');

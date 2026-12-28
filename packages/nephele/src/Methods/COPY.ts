@@ -9,6 +9,7 @@ import {
   NotAcceptableError,
   PreconditionFailedError,
   ResourceNotFoundError,
+  ResourceTreeNotCompleteError,
   UnauthorizedError,
 } from '../Errors/index.js';
 import { catchErrors } from '../catchErrors.js';
@@ -154,6 +155,29 @@ export class COPY extends Method {
       throw new PreconditionFailedError(
         'A resource exists at the destination.',
       );
+    }
+
+    // Check that the parent resource exists.
+    try {
+      const parent = await this.getParentResource(
+        request,
+        response,
+        destResource,
+      );
+
+      if (parent !== undefined && !(await parent.isCollection())) {
+        throw new ResourceTreeNotCompleteError(
+          'This resource cannot be copied to the destination.',
+        );
+      }
+    } catch (e: any) {
+      if (e instanceof ResourceNotFoundError) {
+        throw new ResourceTreeNotCompleteError(
+          'One or more intermediate collections must be created before this resource.',
+        );
+      } else {
+        throw e;
+      }
     }
 
     if (
@@ -365,6 +389,7 @@ export class COPY extends Method {
 
     const existed = await recursivelyCopy(resource, destination);
 
+    console.log('render', JSON.stringify(multiStatus.render(), null, 2));
     if (multiStatus.statuses.length === 0) {
       this.setAndLogStatus(response, existed ? 204 : 201); // No Content : Created
       if (!existed) {
@@ -375,6 +400,7 @@ export class COPY extends Method {
       response.end();
     } else {
       const responseXml = await this.renderXml(multiStatus.render());
+      console.log('responseXml', responseXml);
       this.setAndLogStatus(response, 207); // Multi-Status
       response.set({
         'Content-Type': `${contentType}; charset=utf-8`,

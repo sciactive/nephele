@@ -1320,27 +1320,42 @@ export class Method {
             continue;
           }
 
-          const ns = (Array.isArray(input[name])
-            ? input[name][0].$ns
-            : input[name].$ns) || { local: name, uri: 'DAV:' };
+          const isArray = Array.isArray(input[name]);
+          const els = isArray ? input[name] : [input[name]];
 
-          let prefix = '';
-          if (name.includes(':')) {
-            prefix = name.split(':', 1)[0];
-            if (!(prefix in prefixes)) {
-              prefixes[prefix] = ns.uri;
+          for (let el of els) {
+            const ns = el.$ns || { local: name, uri: 'DAV:' };
+
+            let prefix = '';
+            if (name.includes(':')) {
+              prefix = name.split(':', 1)[0];
+              if (!(prefix in prefixes)) {
+                prefixes[prefix] = ns.uri;
+              }
+            }
+
+            const elName =
+              ns.uri === 'DAV:' ? ns.local : `${ns.uri}%%${ns.local}`;
+
+            const transformedEl = recursivelyRewrite(
+              el,
+              curLang,
+              elName,
+              prefix,
+              curNamespaces,
+              element === 'prop',
+            );
+
+            if (isArray) {
+              if (!(elName in output)) {
+                output[elName] = [];
+              }
+
+              output[elName].push(transformedEl);
+            } else {
+              output[elName] = transformedEl;
             }
           }
-
-          const el = ns.uri === 'DAV:' ? ns.local : `${ns.uri}%%${ns.local}`;
-          output[el] = recursivelyRewrite(
-            input[name],
-            curLang,
-            el,
-            prefix,
-            curNamespaces,
-            element === 'prop',
-          );
         }
 
         return output;
@@ -1443,11 +1458,15 @@ export class Method {
             continue;
           }
 
-          let el = name;
+          let elName = name;
           let prefix = davPrefix;
           let namespaceToAdd: string | undefined = undefined;
           let uri = 'DAV:';
-          let local = el;
+          let local = elName;
+
+          const isArray = Array.isArray(input[name]);
+          const els = isArray ? input[name] : [input[name]];
+
           if (name.includes('%%')) {
             [uri, local] = splitn(name, '%%', 2);
             // Reset prefix because we're not in the DAV: namespace.
@@ -1463,66 +1482,81 @@ export class Method {
 
             // Look for a prefix in the children. It should override the current
             // prefix.
-            const child = Array.isArray(input[name])
-              ? input[name][0]
-              : input[name];
-            if (typeof child === 'object' && '$' in child) {
-              let foundPrefix = '';
-              for (let attr in child.$) {
-                if (attr.startsWith('xmlns:') && child.$[attr] === uri) {
+
+            let foundPrefix = '';
+            if (els.length && typeof els[0] === 'object' && '$' in els[0]) {
+              for (let attr in els[0].$) {
+                if (attr.startsWith('xmlns:') && els[0].$[attr] === uri) {
                   foundPrefix = attr.substring(6);
                   break;
                 }
               }
-
-              // Make sure every child has the same prefix.
-              if (foundPrefix) {
-                if (Array.isArray(input[name])) {
-                  let prefixIsGood = true;
-                  for (let child of input[name]) {
-                    if (
-                      typeof child !== 'object' ||
-                      !('$' in child) ||
-                      child.$[`xmlns:${foundPrefix}`] !== uri
-                    ) {
-                      prefixIsGood = false;
-                      break;
-                    }
+            }
+            // Make sure every child has the same prefix.
+            if (foundPrefix) {
+              if (isArray) {
+                let prefixIsGood = true;
+                for (let child of els) {
+                  if (
+                    typeof child !== 'object' ||
+                    !('$' in child) ||
+                    child.$[`xmlns:${foundPrefix}`] !== uri
+                  ) {
+                    prefixIsGood = false;
+                    break;
                   }
-                  if (prefixIsGood) {
-                    prefix = foundPrefix;
-                  }
-                } else {
+                }
+                if (prefixIsGood) {
                   prefix = foundPrefix;
                 }
+              } else {
+                prefix = foundPrefix;
               }
             }
 
             if (prefix) {
-              el = `${prefix}:${local}`;
+              elName = `${prefix}:${local}`;
             } else {
               // If we haven't found a prefix at all, we need to attach the
               // namespace directly to the element.
               namespaceToAdd = uri;
-              el = local;
+              elName = local;
             }
           }
 
-          let setTopLevel = false;
-          if (topLevelObject == null) {
-            setTopLevel = true;
-          }
+          for (let el of els) {
+            let setTopLevel = false;
+            if (topLevelObject == null) {
+              setTopLevel = true;
+            }
 
-          output[el] = recursivelyRewrite(
-            input[name],
-            curNamespacePrefixes,
-            el,
-            uri,
-            namespaceToAdd,
-          );
+            const transformedEl = recursivelyRewrite(
+              el,
+              curNamespacePrefixes,
+              elName,
+              uri,
+              namespaceToAdd,
+            );
 
-          if (setTopLevel) {
-            topLevelObject = output[el];
+            if (isArray) {
+              if (!(elName in output)) {
+                output[elName] = [];
+              }
+
+              output[elName].push(transformedEl);
+            } else if (elName in output) {
+              if (!Array.isArray(output[elName])) {
+                const current = output[elName];
+                output[elName] = [current];
+              }
+              output[elName].push(transformedEl);
+            } else {
+              output[elName] = transformedEl;
+            }
+
+            if (setTopLevel) {
+              topLevelObject = output[elName];
+            }
           }
         }
 
