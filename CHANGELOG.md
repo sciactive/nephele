@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.76](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.75...v1.0.0-alpha.76) (2026-12-29)
+
+### Bug Fixes
+
+* pam authenticator import ([77991de](https://forge.sciactive.com/sciactive/nephele/commits/77991de5e3a7831d755e4ab143a5a2b346ddc12b))
+
+
 # [1.0.0-alpha.75](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.74...v1.0.0-alpha.75) (2026-12-29)
 
 ### Bug Fixes
