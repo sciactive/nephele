@@ -43,7 +43,7 @@ export default class User implements UserInterface {
     return await new Promise<void>(async (resolve, reject) => {
       try {
         // Try with the authenticate-pam module first.
-        const pam = await import('authenticate-pam');
+        const { default: pam } = await import('authenticate-pam');
 
         pam.authenticate(
           this.username,
