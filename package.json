@@ -55,13 +55,13 @@
   },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,
-    "@swc/core@1.16.18": true,
     "authenticate-pam@1.0.5": true,
     "bcrypt@6.0.0": true,
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
-    "nx@23.2.1": true,
     "unrs-resolver@1.12.2": true,
-    "userid@1.2.5": true
+    "userid@1.2.5": true,
+    "nx@23.3.2": true,
+    "@swc/core@1.16.32": true
   }
 }
