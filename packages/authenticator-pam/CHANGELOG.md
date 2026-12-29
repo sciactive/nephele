@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.75](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.74...v1.0.0-alpha.75) (2026-12-29)
+
+### Features
+
+* use pamtester utility when pam module can't be used ([fbadc70](https://forge.sciactive.com/sciactive/nephele/commits/fbadc70d65807dbea83e293f5cf79dd9045819a2))
+
+
 # [1.0.0-alpha.74](https://github.com/sciactive/nephele/compare/v1.0.0-alpha.73...v1.0.0-alpha.74) (2026-12-27)
 
 **Note:** Version bump only for package @nephele/authenticator-pam

@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.75](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.74...v1.0.0-alpha.75) (2026-12-29)
+
+### Bug Fixes
+
+* malformed xml body should return 400 error, not 500 ([4b3ee7f](https://forge.sciactive.com/sciactive/nephele/commits/4b3ee7f15996c5a2fb8025ad7fe17eccd83d3981))
+* prevent clients from giving fragments in request uri ([757816c](https://forge.sciactive.com/sciactive/nephele/commits/757816cfaee26ada6f9d903b8cf5b2f5a8fe4514))
+* return code on nonexist move and copy, accept and return namespaced props correctly ([e39e109](https://forge.sciactive.com/sciactive/nephele/commits/e39e10945d41994bf3a84fb7d7b2bc145ec414c8))
+* return flat status on lock failure instead of multi-status ([41d59ae](https://forge.sciactive.com/sciactive/nephele/commits/41d59ae25a032a9e64b0c52d472ec4a86920ca12))
+* return flat status on unlock failure instead of multi-status ([737ac59](https://forge.sciactive.com/sciactive/nephele/commits/737ac59075c4a45da8d24d86af5bc9be8486f729))
+* run precondition checks before lock checks ([f58441c](https://forge.sciactive.com/sciactive/nephele/commits/f58441ceecaba1da8e5fe1598545e97117f991e0))
+
+
 # [1.0.0-alpha.74](https://github.com/sciactive/nephele/compare/v1.0.0-alpha.73...v1.0.0-alpha.74) (2026-12-27)
 
 ### Bug Fixes
