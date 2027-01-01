@@ -270,7 +270,7 @@ export class EncryptionProxyResource implements Resource {
       return chunk;
     });
 
-    output.readable.on('end', () => {
+    input.on('end', () => {
       if (!hasGottenHead) {
         hasGottenHead = true;
         onHead(Buffer.concat(chunks, bytes));
