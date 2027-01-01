@@ -203,23 +203,25 @@ export class EncryptionProxyResource implements Resource {
 
     const properties = await this.targetResource.getProperties();
 
-    if (mediaType == null || mediaType === 'application/octet-stream') {
-      // Need roughly 4kb to reliably determine the mime type.
-      streamForEncryption = this.peekStream(input, 4100, async (head) => {
-        try {
-          const detected = await fileTypeFromBuffer(head);
-          if (detected?.mime != null) {
-            await properties.set(
-              'nephele-encryption-media-type',
-              `${detected.mime}`,
-            );
+    if (this.plugin.mediaTypes === 'save') {
+      if (mediaType == null || mediaType === 'application/octet-stream') {
+        // Need roughly 4kb to reliably determine the mime type.
+        streamForEncryption = this.peekStream(input, 4100, async (head) => {
+          try {
+            const detected = await fileTypeFromBuffer(head);
+            if (detected?.mime != null) {
+              await properties.set(
+                'nephele-encryption-media-type',
+                `${detected.mime}`,
+              );
+            }
+          } catch (e: any) {
+            // Ignore all errors here.
           }
-        } catch (e: any) {
-          // Ignore all errors here.
-        }
-      });
-    } else {
-      await properties.set('nephele-encryption-media-type', `${mediaType}`);
+        });
+      } else {
+        await properties.set('nephele-encryption-media-type', `${mediaType}`);
+      }
     }
 
     const { stream } = await this.plugin.getEncryptedStream(
@@ -341,78 +343,98 @@ export class EncryptionProxyResource implements Resource {
       return await this.targetResource.getMediaType();
     }
 
-    const properties = await this.targetResource.getProperties();
-
-    try {
-      const mediaTypeProp = await properties.get(
-        'nephele-encryption-media-type',
-      );
-      // If it's not a string or it's empty, someone else is messing with OUR
-      // prop and that's NOT COOL. Stop it. Get help.
-      if (typeof mediaTypeProp === 'string' && mediaTypeProp.length > 0) {
-        return mediaTypeProp;
-      }
-    } catch {
-      // Ignore property read error and fall back to detection.
-    }
-
-    // Need roughly 4kb to reliably determine the mime type.
-    const stream = await this.getStream({ start: 0, end: 4099 });
-    try {
-      const mediaTypeDetected = await new Promise<string>((resolve, reject) => {
-        // Need roughly 4kb to reliably determine the mime type.
-        const _output = this.peekStream(stream, 4100, async (head) => {
-          try {
-            const detected = await fileTypeFromBuffer(head);
-            if (detected?.mime != null) {
-              resolve(`${detected.mime}`);
-            } else {
-              reject('No media type detected.');
-            }
-          } catch (e: any) {
-            reject(e);
-          }
-
-          stream.destroy();
-        });
-      });
-
-      // Try to save the detected type.
+    if (this.plugin.mediaTypes === 'save') {
       try {
-        await properties.set(
+        const properties = await this.targetResource.getProperties();
+        const mediaTypeProp = await properties.get(
           'nephele-encryption-media-type',
-          mediaTypeDetected,
         );
-      } catch (e: any) {
-        // Can't save. Oh well, just more work next time. COmputing resources
-        // are free so who cares, right?
+        // If it's not a string or it's empty, someone else is messing with OUR
+        // prop and that's NOT COOL. Stop it. Get help.
+        if (typeof mediaTypeProp === 'string' && mediaTypeProp.length > 0) {
+          return mediaTypeProp;
+        }
+      } catch {
+        // Ignore property read error and fall back to detection.
       }
-
-      return mediaTypeDetected;
-    } catch {
-      // Ignore errors here. Fallback below.
     }
 
-    // Destroy read stream.
-    if (!stream.destroyed) {
-      stream.destroy();
+    if (
+      this.plugin.mediaTypes === 'save' ||
+      this.plugin.mediaTypes === 'calculate'
+    ) {
+      // Need roughly 4kb to reliably determine the mime type.
+      const stream = await this.getStream({ start: 0, end: 4099 });
+      try {
+        const mediaTypeDetected = await new Promise<string>(
+          (resolve, reject) => {
+            // Need roughly 4kb to reliably determine the mime type.
+            const _output = this.peekStream(stream, 4100, async (head) => {
+              try {
+                const detected = await fileTypeFromBuffer(head);
+                if (detected?.mime != null) {
+                  resolve(`${detected.mime}`);
+                } else {
+                  reject('No media type detected.');
+                }
+              } catch (e: any) {
+                reject(e);
+              }
+
+              stream.destroy();
+            });
+          },
+        );
+
+        if (this.plugin.mediaTypes === 'save') {
+          // Try to save the detected type.
+          try {
+            const properties = await this.targetResource.getProperties();
+            await properties.set(
+              'nephele-encryption-media-type',
+              mediaTypeDetected,
+            );
+          } catch (e: any) {
+            // Can't save. Oh well, just more work next time. Computing
+            // resources are free so who cares, right?
+          }
+        }
+
+        return mediaTypeDetected;
+      } catch {
+        // Ignore errors here. Fallback below.
+      } finally {
+        // Destroy read stream.
+        if (!stream.destroyed) {
+          stream.destroy();
+        }
+      }
     }
 
-    // Nothing has been detected, so we're going to last resort here. Just guess
-    // mime type using file extension.
-    const path = await this.getCanonicalPath();
-    const mediaType = mime.getType(basename(path));
-    if (!mediaType) {
-      return 'application/octet-stream';
-    } else if (Array.isArray(mediaType)) {
-      return typeof mediaType[0] === 'string'
-        ? mediaType[0]
-        : 'application/octet-stream';
-    } else if (typeof mediaType === 'string') {
-      return mediaType;
-    } else {
-      return 'application/octet-stream';
+    if (
+      this.plugin.mediaTypes === 'save' ||
+      this.plugin.mediaTypes === 'calculate' ||
+      this.plugin.mediaTypes === 'extension'
+    ) {
+      // Nothing has been detected, so we're going to last resort here. Just
+      // guess mime type using file extension.
+      const path = await this.getCanonicalPath();
+      const mediaType = mime.getType(basename(path));
+      if (!mediaType) {
+        return 'application/octet-stream';
+      } else if (Array.isArray(mediaType)) {
+        return typeof mediaType[0] === 'string'
+          ? mediaType[0]
+          : 'application/octet-stream';
+      } else if (typeof mediaType === 'string') {
+        return mediaType;
+      } else {
+        return 'application/octet-stream';
+      }
     }
+
+    // We'll get here if mediaTypes is set to "ignore".
+    return 'application/octet-stream';
   }
 
   async getCanonicalName() {

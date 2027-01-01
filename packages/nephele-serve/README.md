@@ -148,8 +148,7 @@ Here's a copy of the help output:
 ```
 Usage: nephele-serve [options] [directory]
 
-Command line WebDAV server with browser support. Serves from file system or S3
-compatible object store.
+Command line WebDAV server with browser support. Serves from file system or S3 compatible object store.
 
 Arguments:
   directory                                  The path of the directory to use as the server root. When using S3, this is the path within the bucket.
@@ -170,8 +169,8 @@ Options:
   --serve-listings                           Serve directory listings with file management forms when the user requests a directory. (default: false)
   --read-only                                Serve files as read only. (default: false)
   --no-follow-links                          Don't follow symlinks.
-  --file-properties <setting>                How to deal with properties on a real file system. ('meta-files', 'disallow', or 'emulate') (Defaults to 'meta-files'.) (choices: "meta-files", "disallow", "emulate", default: "meta-files")
-  --file-locks <setting>                     How to deal with locks on a real file system. ('meta-files', 'disallow', or 'emulate') (Defaults to 'meta-files'.) (choices: "meta-files", "disallow", "emulate", default: "meta-files")
+  --file-properties <setting>                How to deal with properties on a real file system. (choices: "meta-files", "disallow", "emulate", default: "meta-files")
+  --file-locks <setting>                     How to deal with locks on a real file system. (choices: "meta-files", "disallow", "emulate", default: "meta-files")
   --no-auth                                  Don't require authentication. (Not compatible with --home-directories or --user-directories.)
   --pam-auth                                 Use PAM authentication. (Requires PAM libraries or pamtester.) (default: false)
   --auth-user-filename <filename>            htpasswd filename. (Defaults to '.htpasswd'.)
@@ -184,6 +183,7 @@ Options:
   --encryption-filename-iv-salt <salt>       The salt used to generate filename initialization vectors.
   --encryption-filename-encoding <encoding>  The encoding to use for filenames ('base64' or 'ascii85').
   --encryption-global-password <password>    A password to use globally instead of user passwords.
+  --encryption-media-types <setting>         What to do about file media types. (choices: "calculate", "save", "extension", "ignore", default: "calculate")
   --encryption-exclude <globlist>            A list of glob patterns to exclude from the encryption/decryption process.
   --s3-endpoint <endpoint-url>               The S3 endpoint URL to connect to.
   --s3-region <region>                       The S3 region.
@@ -246,6 +246,7 @@ Environment Variables:
   ENCRYPTION_FILENAME_IV_SALT                Same as --encryption-filename-iv-salt.
   ENCRYPTION_FILENAME_ENCODING               Same as --encryption-filename-encoding.
   ENCRYPTION_GLOBAL_PASSWORD                 Same as --encryption-global-password.
+  ENCRYPTION_MEDIA_TYPES                     Same as --encryption-media-types.
   ENCRYPTION_EXCLUDE                         Same as --encryption-exclude.
   S3_ENDPOINT                                Same as --s3-endpoint.
   S3_REGION                                  Same as --s3-region.
@@ -337,6 +338,24 @@ Encryption:
   You also have a choice of filename encodings. You can set this to 'ascii85' if
   you know your file system supports non UTF-8 filenames. This will allow files
   with longer filenames.
+
+  You have a choice of what to do for media types.
+
+  - "calculate" will read the first 4kb of the file from the underlying store
+    every time the media type is requested. This is the safest option when you
+    need media types, but it can be slow and resource intensive.
+  - "save" will save the media type in the resource's properties. This means
+    that an attacker who has access to your files will have more information
+    than you probably want about your files. (It's a lot easier to run a brute
+    force attack when you know what the first few bytes of a file should be.)
+    However, if you need very fast support for media types, that might be
+    acceptable to you.
+  - "extension" will guess the media type based on the file extension. This is
+    an ok compromise if you need fast media types, but cannot save them.
+  - "ignore" just reports every file as "application/octet-stream" (the default
+    type). This is very fast, but will cause most clients to display the files
+    in a very generic way (no thumbnails, no ability to open it in the right
+    application, etc).
 
   You can also exclude files from encryption by providing a comma separated list
   of glob patterns.

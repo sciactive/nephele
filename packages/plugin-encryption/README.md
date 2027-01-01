@@ -60,6 +60,7 @@ Warning: When no `globalPassword` is set, this plugin uses the user's password f
 - `filenameIVSalt` = `undefined`: The salt used to generate filename initialization vectors.
 - `filenameEncoding` = `'base64'`: The encoding to use for filenames ('base64' or 'ascii85').
 - `globalPassword` = `undefined`: A password to use globally instead of user passwords.
+- `mediaTypes` = `"calculate"`: What to do about file media types.
 - `exclude` = `[]`: A list of glob patterns to exclude from the encryption/decryption process.
 
 ## salt
@@ -89,6 +90,16 @@ The reason you'd want to use this is if you trust the environment your Nephele s
 If you use this option, it is no longer required that a user be logged in. Additionally, if a user changes their password, they can still access their files.
 
 You can set this to a long, random string, just like `salt`. You can generate one with `npx uuid`.
+
+## mediaTypes
+
+"calculate" will read the first 4kb of the file from the underlying store every time the media type is requested. This is the safest option when you need media types, but it can be slow and resource intensive.
+
+"save" will save the media type in the resource's properties. This means that an attacker who has access to your files will have more information than you probably want about your files. (It's a lot easier to run a brute force attack when you know what the first few bytes of a file should be.) However, if you need very fast support for media types, that might be acceptable to you.
+
+"extension" will guess the media type based on the file extension. This is an ok compromise if you need fast media types, but cannot save them.
+
+"ignore" just reports every file as "application/octet-stream" (the default type). This is very fast, but will cause most clients to display the files in a very generic way (no thumbnails, no ability to open it in the right application, etc).
 
 # Purpose
 

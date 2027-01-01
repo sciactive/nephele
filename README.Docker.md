@@ -68,6 +68,8 @@ Nephele Serve has a number of options available as environment variables. Some o
 - `SERVE_INDEXES`: Serve index.html and index.htm files when the user requests a directory. (When set to "true", "on" or "1".)
 - `SERVE_LISTINGS`: Serve directory listings with file management forms when the user requests a directory. (When set to "true", "on" or "1".)
 - `FOLLOW_LINKS`: Don't follow symlinks. (When set to "false", "off" or "0".)
+- `FILE_PROPERTIES`: How to deal with properties on a real file system. (choices: "meta-files", "disallow", "emulate", default: "meta-files")
+- `FILE_LOCKS`: How to deal with locks on a real file system. (choices: "meta-files", "disallow", "emulate", default: "meta-files")
 
 ### Authentication
 
@@ -85,6 +87,7 @@ Nephele Serve has a number of options available as environment variables. Some o
 - `ENCRYPTION_FILENAME_IV_SALT`: The salt used to generate filename initialization vectors.
 - `ENCRYPTION_FILENAME_ENCODING`: The encoding to use for filenames ('base64' or 'ascii85').
 - `ENCRYPTION_GLOBAL_PASSWORD`: A password to use globally instead of user passwords.
+- `ENCRYPTION_MEDIA_TYPES`: What to do about file media types. (choices: "calculate", "save", "extension", "ignore", default: "calculate")
 - `ENCRYPTION_EXCLUDE`: A list of glob patterns to exclude from the encryption/decryption process.
 
 ### S3 Storage Backend
@@ -200,6 +203,7 @@ services:
       ENCRYPTION_FILENAME_SALT: 0dadb21a-37f0-406f-9620-25298c558c47
       ENCRYPTION_FILENAME_IV_SALT: 7baffe09-45b5-472c-a542-b35eb19f875d
       ENCRYPTION_GLOBAL_PASSWORD: 8235dc58-c9ec-4f8b-8ebc-5b8ca16805d3
+      ENCRYPTION_MEDIA_TYPES: save
       S3_ENDPOINT: https://mys3serverendpointurl/
       S3_REGION: us-east-1
       S3_ACCESS_KEY: mys3accesskey
@@ -389,6 +393,13 @@ If you disable auth, you must set a global encryption password to use encryption
 Likewise, if you change any of the salts, your files will no longer be accessible.
 
 You also have a choice of filename encodings. You can set this to 'ascii85' if you know your file system supports non UTF-8 filenames. This will allow files with longer filenames.
+
+You have a choice of what to do for media types.
+
+- "calculate" will read the first 4kb of the file from the underlying store every time the media type is requested. This is the safest option when you need media types, but it can be slow and resource intensive.
+- "save" will save the media type in the resource's properties. This means that an attacker who has access to your files will have more information than you probably want about your files. (It's a lot easier to run a brute force attack when you know what the first few bytes of a file should be.) However, if you need very fast support for media types, that might be acceptable to you.
+- "extension" will guess the media type based on the file extension. This is an ok compromise if you need fast media types, but cannot save them.
+- "ignore" just reports every file as "application/octet-stream" (the default type). This is very fast, but will cause most clients to display the files in a very generic way (no thumbnails, no ability to open it in the right application, etc).
 
 You can also exclude files from encryption by providing a comma separated list of glob patterns.
 
