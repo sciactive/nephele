@@ -200,7 +200,7 @@ program
       'How to deal with properties on a real file system.',
     )
       .choices(['meta-files', 'disallow', 'emulate'])
-      .default('meta-files'),
+      .default(process.env.FILE_PROPERTIES || 'meta-files'),
   )
   .addOption(
     new Option(
@@ -208,7 +208,7 @@ program
       'How to deal with locks on a real file system.',
     )
       .choices(['meta-files', 'disallow', 'emulate'])
-      .default('meta-files'),
+      .default(process.env.FILE_LOCKS || 'meta-files'),
   )
   .option(
     '--no-auth',
@@ -267,7 +267,7 @@ program
       'What to do about file media types.',
     )
       .choices(['calculate', 'save', 'extension', 'ignore'])
-      .default('calculate'),
+      .default(process.env.ENCRYPTION_MEDIA_TYPES || 'calculate'),
   )
   .option(
     '--encryption-exclude <globlist>',
