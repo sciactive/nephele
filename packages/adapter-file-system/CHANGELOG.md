@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.77](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.76...v1.0.0-alpha.77) (2027-01-01)
+
+### Features
+
+* save media types on encrypted resources ([3f1a12b](https://forge.sciactive.com/sciactive/nephele/commits/3f1a12b7d2ea6fba85181e07e51b032fad9c55ac))
+
+
 # [1.0.0-alpha.76](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.75...v1.0.0-alpha.76) (2026-12-29)
 
 **Note:** Version bump only for package @nephele/adapter-file-system

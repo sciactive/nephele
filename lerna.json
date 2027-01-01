@@ -1,6 +1,6 @@
 {
   "packages": ["packages/*"],
-  "version": "1.0.0-alpha.76",
+  "version": "1.0.0-alpha.77",
   "command": {
     "version": {
       "allowBranch": ["master"],

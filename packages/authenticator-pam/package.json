@@ -1,6 +1,6 @@
 {
   "name": "@nephele/authenticator-pam",
-  "version": "1.0.0-alpha.76",
+  "version": "1.0.0-alpha.77",
   "description": "PAM based authenticator (local system users) for the Nephele WebDAV server.",
   "type": "module",
   "main": "dist/index.js",
@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "basic-auth": "^3.1.0",
-    "nephele": "^1.0.0-alpha.76",
+    "nephele": "^1.0.0-alpha.77",
     "userid": "^2.1.0"
   },
   "optionalDependencies": {

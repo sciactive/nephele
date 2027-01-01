@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.77](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.76...v1.0.0-alpha.77) (2027-01-01)
+
+### Features
+
+* add option to determine how media types in encryption plugin are handled ([89594d2](https://forge.sciactive.com/sciactive/nephele/commits/89594d2d915045825ccd638d963d2eea96b09439))
+* save media types on encrypted resources ([3f1a12b](https://forge.sciactive.com/sciactive/nephele/commits/3f1a12b7d2ea6fba85181e07e51b032fad9c55ac))
+
+
 # [1.0.0-alpha.76](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.75...v1.0.0-alpha.76) (2026-12-29)
 
 **Note:** Version bump only for package nephele-serve
