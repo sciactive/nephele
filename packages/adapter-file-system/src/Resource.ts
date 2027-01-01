@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import fsp from 'node:fs/promises';
-import type { Stats } from 'node:fs';
+import type { Stats, WriteStream } from 'node:fs';
 import { constants } from 'node:fs';
 import path from 'node:path';
 import mime from 'mime';
@@ -151,15 +151,15 @@ export default class Resource implements ResourceInterface {
 
     const handle = await fsp.open(this.absolutePath, 'r');
 
-    const stream = handle.createReadStream(range ? range : undefined);
-    stream.on('error', async () => {
+    try {
+      return handle.createReadStream({
+        ...(range ? range : {}),
+        autoClose: true,
+      });
+    } catch (e: any) {
       await handle.close();
-    });
-    stream.on('close', async () => {
-      await handle.close();
-    });
-
-    return stream;
+      throw e;
+    }
   }
 
   async setStream(input: Readable, user: User) {
@@ -182,7 +182,9 @@ export default class Resource implements ResourceInterface {
     try {
       await fsp.access(this.absolutePath, constants.W_OK);
     } catch (e: any) {
-      exists = false;
+      if (e.code === 'ENOENT') {
+        exists = false;
+      }
     }
 
     if (!exists && user.uid != null) {
@@ -197,17 +199,23 @@ export default class Resource implements ResourceInterface {
     this.etag = undefined;
 
     const handle = await fsp.open(this.absolutePath, 'w');
-    const stream = handle.createWriteStream();
+    let stream: WriteStream;
+    try {
+      stream = handle.createWriteStream({ autoClose: true });
+    } catch (e: any) {
+      await handle.close();
+      throw e;
+    }
 
     // Reset stats, since they are going to change.
     this.stats = undefined;
 
     try {
       await pipeline(input, stream);
-      await handle.close();
-    } catch (e: any) {
-      await handle.close();
-      throw e;
+    } finally {
+      await handle.close().catch(() => {
+        // Already closed with autoClose.
+      });
     }
 
     // Throttle throughput. Maybe add this as an option.

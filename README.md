@@ -89,6 +89,12 @@ You can also run the `nephele-serve` script like this.
 ./packages/nephele-serve/nephele-serve.cjs --no-auth -p 8080 ./testroot/
 ```
 
+You can test encryption with something like this.
+
+```
+./packages/nephele-serve/nephele-serve.cjs -p 8080 --no-auth --serve-listings --encryption --encryption-salt 5f8c4dc7-bf27-40d0-9211-e0c330a476a3 --encryption-filename-salt 6035ce59-46aa-4042-9f2a-130e327bb7a0 --encryption-filename-iv-salt e54236fd-0e7d-4bd7-a67d-6c9c281818fb --encryption-filename-encoding ascii85 --encryption-global-password 6f676e6e-b2cd-4b2c-83ee-95ca4c5d4583 ./testroot/encrypted/
+```
+
 ## S3
 
 Nephele uses the RustFS S3 compatible object storage server for testing. To bring it up with Docker, run this.

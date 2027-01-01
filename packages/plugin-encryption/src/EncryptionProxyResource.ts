@@ -1,8 +1,9 @@
 import { pipeline, Readable } from 'node:stream';
 import { basename } from 'node:path';
 import type { Properties, Resource, User } from 'nephele';
-import { InternalServerError } from 'nephele';
+import { InternalServerError, PropertyNotFoundError } from 'nephele';
 import mime from 'mime';
+import { fileTypeFromBuffer } from 'file-type';
 import { BackPressureTransform } from '@sciactive/back-pressure-transform';
 
 import type Plugin from './Plugin.js';
@@ -35,20 +36,25 @@ export class EncryptionProxyResource implements Resource {
       return false;
     }
 
-    const properties = await this.targetResource.getProperties();
+    if (await this.targetResource.exists()) {
+      const properties = await this.targetResource.getProperties();
 
-    try {
-      const iv = await properties.get('nephele-encryption-iv');
+      try {
+        const iv = await properties.get('nephele-encryption-iv');
 
-      if (typeof iv !== 'string') {
-        // This will happen if an upload is interrupted with an error. Rather than
-        // cause the server to throw errors for the entire directory, just
-        // consider it a non-encrypted resource.
-        return false;
+        if (typeof iv !== 'string') {
+          // This will happen if an upload is interrupted with an error. Rather
+          // than cause the server to throw errors for the entire directory,
+          // just consider it a non-encrypted resource.
+          return false;
+        }
+      } catch (e: any) {
+        if (e instanceof PropertyNotFoundError) {
+          // Same here.
+          return false;
+        }
+        throw e;
       }
-    } catch (e: any) {
-      // Same here.
-      return false;
     }
 
     const path = await this.targetResource.getCanonicalPath();
@@ -193,10 +199,32 @@ export class EncryptionProxyResource implements Resource {
       return await this.targetResource.setStream(input, user, mediaType);
     }
 
+    let streamForEncryption = input;
+
     const properties = await this.targetResource.getProperties();
+
+    if (mediaType == null || mediaType === 'application/octet-stream') {
+      // Need roughly 4kb to reliably determine the mime type.
+      streamForEncryption = this.peekStream(input, 4100, async (head) => {
+        try {
+          const detected = await fileTypeFromBuffer(head);
+          if (detected?.mime != null) {
+            await properties.set(
+              'nephele-encryption-media-type',
+              `${detected.mime}`,
+            );
+          }
+        } catch (e: any) {
+          // Ignore all errors here.
+        }
+      });
+    } else {
+      await properties.set('nephele-encryption-media-type', `${mediaType}`);
+    }
+
     const { stream } = await this.plugin.getEncryptedStream(
       this.keys.content,
-      input,
+      streamForEncryption,
       async (iv: string) => {
         await properties.set('nephele-encryption-iv', iv);
       },
@@ -209,6 +237,50 @@ export class EncryptionProxyResource implements Resource {
     );
 
     await this.targetResource.setStream(stream, user);
+  }
+
+  /**
+   * Get, at most, `bytes` bytes from the beginning of the stream.
+   *
+   * Returns a readable stream that contains the entire stream, including the
+   * head that is also returned to a callback.
+   */
+  peekStream(
+    input: Readable,
+    bytes: number,
+    onHead: (head: Buffer) => void,
+  ): Readable {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    // Yes, I named this variable this way on purpose. I've had some wine. ;)
+    let hasGottenHead = false;
+
+    const output = new BackPressureTransform((chunk) => {
+      if (!hasGottenHead) {
+        const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        chunks.push(buffer);
+        total += buffer.length;
+        if (total >= bytes) {
+          hasGottenHead = true;
+          onHead(Buffer.concat(chunks, bytes));
+        }
+      }
+      return chunk;
+    });
+
+    output.readable.on('end', () => {
+      if (!hasGottenHead) {
+        hasGottenHead = true;
+        onHead(Buffer.concat(chunks, bytes));
+      }
+    });
+
+    pipeline(input, output.writable, (e: any) => {
+      if (e) {
+        output.readable.destroy(e);
+      }
+    });
+    return output.readable;
   }
 
   async create(user: User) {
@@ -230,6 +302,10 @@ export class EncryptionProxyResource implements Resource {
   async move(destination: URL, baseUrl: URL, user: User) {
     const destinationUrl = await this.adapter.encryptUrl(destination);
     return await this.targetResource.move(destinationUrl, baseUrl, user);
+  }
+
+  async exists() {
+    return this.targetResource.exists();
   }
 
   async getLength() {
@@ -261,8 +337,70 @@ export class EncryptionProxyResource implements Resource {
       return null;
     }
 
-    const path = await this.getCanonicalPath();
+    if (!(await this.shouldEncrypt())) {
+      return await this.targetResource.getMediaType();
+    }
 
+    const properties = await this.targetResource.getProperties();
+
+    try {
+      const mediaTypeProp = await properties.get(
+        'nephele-encryption-media-type',
+      );
+      // If it's not a string or it's empty, someone else is messing with OUR
+      // prop and that's NOT COOL. Stop it. Get help.
+      if (typeof mediaTypeProp === 'string' && mediaTypeProp.length > 0) {
+        return mediaTypeProp;
+      }
+    } catch {
+      // Ignore property read error and fall back to detection.
+    }
+
+    // Need roughly 4kb to reliably determine the mime type.
+    const stream = await this.getStream({ start: 0, end: 4099 });
+    try {
+      const mediaTypeDetected = await new Promise<string>((resolve, reject) => {
+        // Need roughly 4kb to reliably determine the mime type.
+        const _output = this.peekStream(stream, 4100, async (head) => {
+          try {
+            const detected = await fileTypeFromBuffer(head);
+            if (detected?.mime != null) {
+              resolve(`${detected.mime}`);
+            } else {
+              reject('No media type detected.');
+            }
+          } catch (e: any) {
+            reject(e);
+          }
+
+          stream.destroy();
+        });
+      });
+
+      // Try to save the detected type.
+      try {
+        await properties.set(
+          'nephele-encryption-media-type',
+          mediaTypeDetected,
+        );
+      } catch (e: any) {
+        // Can't save. Oh well, just more work next time. COmputing resources
+        // are free so who cares, right?
+      }
+
+      return mediaTypeDetected;
+    } catch {
+      // Ignore errors here. Fallback below.
+    }
+
+    // Destroy read stream.
+    if (!stream.destroyed) {
+      stream.destroy();
+    }
+
+    // Nothing has been detected, so we're going to last resort here. Just guess
+    // mime type using file extension.
+    const path = await this.getCanonicalPath();
     const mediaType = mime.getType(basename(path));
     if (!mediaType) {
       return 'application/octet-stream';

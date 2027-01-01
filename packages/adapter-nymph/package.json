@@ -52,7 +52,7 @@
     "@nymphjs/driver-sqlite3": "^1.2.1",
     "@nymphjs/nymph": "^1.0.0",
     "@nymphjs/tilmeld": "^1.2.1",
-    "@sciactive/back-pressure-transform": "^0.0.2",
+    "@sciactive/back-pressure-transform": "^2.0.0",
     "check-disk-space": "^4.0.0",
     "file-type": "^22.4.0",
     "nephele": "^1.0.0-alpha.76",

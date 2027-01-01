@@ -157,6 +157,11 @@ export interface Resource {
   move(destination: URL, baseUrl: URL, user: User): Promise<void>;
 
   /**
+   * Return whether the resource exists in the underlying storage.
+   */
+  exists(): Promise<boolean>;
+
+  /**
    * Return the length, in bytes, of this resource's content (what would be
    * returned from getStream).
    */

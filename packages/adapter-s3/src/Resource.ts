@@ -720,7 +720,11 @@ export default class Resource implements ResourceInterface {
     return [...Object.values(collections), ...Object.values(resources)];
   }
 
-  async exists(key = this.key) {
+  async exists() {
+    return this.keyExists(this.key);
+  }
+
+  async keyExists(key: string) {
     if (this.isRoot(key) || (await this.existsInStorage(key))) {
       return true;
     }

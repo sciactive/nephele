@@ -889,6 +889,12 @@ try {
         'You must provide a filename IV salt to use file encryption.',
       );
     }
+
+    if (fileProperties !== 'meta-files') {
+      throw new Error(
+        "Encryption requires file properties to actually be saved. Please set --file-properties to 'meta-files'.",
+      );
+    }
   }
 
   if (

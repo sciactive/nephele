@@ -48,9 +48,10 @@
     "typescript": "^7.1.2"
   },
   "dependencies": {
-    "@sciactive/back-pressure-transform": "^0.0.2",
+    "@sciactive/back-pressure-transform": "^2.0.0",
     "base85": "^3.3.1",
     "basic-auth": "^3.1.0",
+    "file-type": "^22.4.0",
     "mime": "^4.1.2",
     "minimatch": "^11.0.24",
     "nephele": "^1.0.0-alpha.76"

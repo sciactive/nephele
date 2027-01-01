@@ -22,7 +22,7 @@ export default class Resource implements ResourceInterface {
   baseUrl: URL;
   path: string;
   file: RootFolder | Folder | File;
-  exists: boolean;
+  existsProp: boolean;
   collection: boolean;
 
   constructor({
@@ -43,7 +43,7 @@ export default class Resource implements ResourceInterface {
     const basename = this.adapter.basename(this.path);
     const file = this.getFile();
 
-    this.exists = !!file;
+    this.existsProp = !!file;
     this.file =
       file != null
         ? file
@@ -157,7 +157,7 @@ export default class Resource implements ResourceInterface {
     }
     this.file.properties.getlastmodified = new Date();
     this.collection = 'children' in this.file;
-    this.exists = true;
+    this.existsProp = true;
   }
 
   unsetFile() {
@@ -191,7 +191,7 @@ export default class Resource implements ResourceInterface {
 
     if (index !== -1) {
       parent.children.splice(index, 1);
-      this.exists = false;
+      this.existsProp = false;
     }
   }
 
@@ -297,7 +297,7 @@ export default class Resource implements ResourceInterface {
   }
 
   async create(user: User) {
-    if (this.exists) {
+    if (this.existsProp) {
       throw new ResourceExistsError('A resource already exists here.');
     }
 
@@ -309,7 +309,7 @@ export default class Resource implements ResourceInterface {
   }
 
   async delete(user: User) {
-    if (!this.exists) {
+    if (!this.existsProp) {
       throw new ResourceNotFoundError("This resource couldn't be found.");
     }
 
@@ -525,6 +525,10 @@ export default class Resource implements ResourceInterface {
       name: this.adapter.basename(destinationPath),
       locks: {},
     });
+  }
+
+  async exists() {
+    return this.existsProp;
   }
 
   async getLength() {

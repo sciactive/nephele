@@ -325,49 +325,78 @@ export default class Plugin implements PluginInterface {
     ivCallback: (iv: string) => Promise<void>,
     doneCallback: (paddingBytes: number) => void,
   ) {
-    const iv = await new Promise<Uint8Array>((resolve, reject) => {
-      randomFill(new Uint8Array(16), (err, iv) => {
+    const iv = await new Promise<Buffer>((resolve, reject) => {
+      randomFill(Buffer.alloc(16), (err, buf) => {
         if (err) {
           reject(err);
           return;
         }
-        resolve(iv);
+        resolve(buf);
       });
     });
 
-    await ivCallback(Buffer.from(iv.buffer).toString('base64'));
+    await ivCallback(iv.toString('base64'));
 
     let streamLength = 0;
     let cipherLength = 0;
+    let doneCalled = false;
 
-    // Use counter streams to calculate how much padding was added.
+    // We need to count the input bytes and output bytes in order to know how
+    // much padding was added by using the block cipher as a stream cipher. At
+    // the end, we report back how many padding bytes were added.
+
+    const handleDone = () => {
+      if (doneCalled) {
+        return;
+      }
+      doneCalled = true;
+      Promise.resolve(doneCallback(cipherLength - streamLength)).catch(() => {
+        // Ignore errors here.
+      });
+    };
+
     const streamWithCounter = new BackPressureTransform(async (chunk) => {
       streamLength += chunk?.length ?? 0;
       return chunk;
     });
-    pipeline(stream, streamWithCounter.writable, (e: any) => {
-      streamWithCounter.readable.destroy(e);
-    });
 
     const cipher = createCipheriv(this.algorithm, key, iv);
-    pipeline(streamWithCounter.readable, cipher, (e: any) => {});
 
     const cipherWithCounter = new BackPressureTransform(async (chunk) => {
       cipherLength += chunk?.length ?? 0;
       return chunk;
     });
-    pipeline(cipher, cipherWithCounter.writable, (e: any) => {
-      cipherWithCounter.readable.destroy(e);
+
+    // Pipe input stream to streamWithCounter.writable
+    pipeline(stream, streamWithCounter.writable, (err) => {
+      if (err && !streamWithCounter.readable.destroyed) {
+        streamWithCounter.readable.destroy(err);
+      }
     });
 
-    cipherWithCounter.readable.on('close', () => {
-      // Report the amount of padding.
-      doneCallback(cipherLength - streamLength);
-    });
+    // Pipe streamWithCounter.readable to cipher
+    // Pipe cipher to cipherWithCounter.writable
+    pipeline(
+      streamWithCounter.readable,
+      cipher,
+      cipherWithCounter.writable,
+      (err) => {
+        if (err) {
+          if (!cipherWithCounter.readable.destroyed) {
+            cipherWithCounter.readable.destroy(err);
+          }
+          if (!stream.destroyed) {
+            stream.destroy(err);
+          }
+        }
+      },
+    );
+
+    cipherWithCounter.readable.once('close', handleDone);
 
     return {
       stream: cipherWithCounter.readable,
-      iv: Buffer.from(iv.buffer).toString('base64'),
+      iv: iv.toString('base64'),
     };
   }
 
