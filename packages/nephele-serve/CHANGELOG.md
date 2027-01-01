@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.0.0-alpha.78](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.77...v1.0.0-alpha.78) (2027-01-01)
+
+### Bug Fixes
+
+* reading choice options from env vars ([a7790aa](https://forge.sciactive.com/sciactive/nephele/commits/a7790aa9f6d4052afa7d4fe6dcb2d2a4de1bb02b))
+
+
 # [1.0.0-alpha.77](https://forge.sciactive.com/sciactive/nephele/compare/v1.0.0-alpha.76...v1.0.0-alpha.77) (2027-01-01)
 
 ### Features
