@@ -624,7 +624,7 @@ program.addHelpText(
   'afterAll',
   `
 Nephele repo: https://forge.sciactive.com/sciactive/nephele
-Copyright (C) 2022-2026 SciActive, Inc
+Copyright (C) 2022-2027 SciActive, Inc
 https://sciactive.com/`,
 );
 

@@ -430,7 +430,7 @@ Nymph and File Deduplication:
   https://nymph.io
 
 Nephele repo: https://forge.sciactive.com/sciactive/nephele
-Copyright (C) 2022-2026 SciActive, Inc
+Copyright (C) 2022-2027 SciActive, Inc
 https://sciactive.com/
 ```
 
@@ -482,7 +482,7 @@ This project adheres to the [SciActive Human Contribution Policy 2-NE](https://s
 
 # License
 
-Copyright 2022-2026 SciActive Inc
+Copyright 2022-2027 SciActive Inc
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
